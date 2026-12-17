@@ -9,6 +9,7 @@ It is self-contained and can run from any checkout or server.
 2. **Database:** in Supabase → SQL Editor, run the files in `db/` in order, once each:
    - `db/01-setup.sql` — tables, security rules, starter crews
    - `db/02-letters-and-daily-quests.sql` — letters in bottles + daily quest reset
+   - `db/03-letter-review.sql` — admin login, letter review, review notices
 3. **Settings:** `cp .env.example .env` and fill in the values.
 4. Install and run:
    ```sh
@@ -18,6 +19,22 @@ It is self-contained and can run from any checkout or server.
    npm run build && npm start
    ```
 5. Check it works: open http://localhost:4000/health → `{"ok":true}`
+
+## Deploy to Render
+
+The database stays on Supabase; Render only runs this API. `render.yaml` describes the service.
+
+1. Push this repo to GitHub (or GitLab).
+2. Render → **New → Blueprint** → pick the repo. Render reads `render.yaml`.
+3. Fill in the values it asks for (same as `.env`, from Supabase → Project Settings → API):
+   - `CORS_ORIGINS` — your live frontend's address, e.g. `https://yoursite.com` (no trailing slash; comma-separate several)
+   - `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
+   - `ADMIN_API_KEY` is generated for you.
+4. Once deployed, open `https://<your-service>.onrender.com/health` → `{"ok":true}`.
+5. Point the frontend's API URL at `https://<your-service>.onrender.com`.
+6. In Supabase → Authentication → URL Configuration, set **Site URL** to your live frontend, so confirmation emails link to it rather than localhost.
+
+Every push to the main branch redeploys. The free plan sleeps after ~15 minutes idle: the first request after that is slow and live chat streams disconnect (the browser's `EventSource` reconnects on its own). Change `plan` in `render.yaml` to `starter` to keep it always on.
 
 ## How it works
 
